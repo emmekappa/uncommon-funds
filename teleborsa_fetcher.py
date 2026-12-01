@@ -25,13 +25,13 @@ def fetcher(url: str, filename: str) -> None:
     else:
         raise Exception(f"Error while fetching URL: {response.status_code}")
 
-    pattern_snippet = r'historical:(\[\[.*\]\])'
-    matches = re.findall(pattern_snippet, page_content, re.DOTALL | re.MULTILINE)
+    historical_start = re.search(r'historical:\s*(?=\[\s*\[)', page_content)
 
-    if not matches:
+    if not historical_start:
         raise Exception("Cannot find historical data in the page")
 
-    entries = json.loads(fix_dot_numbers(matches[0]))
+    historical_and_config = fix_dot_numbers(page_content[historical_start.end():])
+    entries, _ = json.JSONDecoder().raw_decode(historical_and_config)
 
     data = []
     for entry in entries:
